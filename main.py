@@ -318,7 +318,7 @@ def main(page: ft.Page):
         # 2. Cria uma coluna centrada para o bloco de login
         ft.Container(
             expand=True,
-            alignment=ft.alignment.center,
+            alignment=ft.alignment.CENTER,
             content=ft.Column(
                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 spacing=15,
