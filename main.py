@@ -533,6 +533,21 @@ def main(page: ft.Page):
 
         page.clean()
         carregar_catalogo()
+                botoes_produto = [
+            dropdown_produto,
+            ft.IconButton(
+                icon=ft.Icons.ADD_CIRCLE, icon_color="#00704A", icon_size=32,
+                on_click=lambda e: setattr(painel_novo_produto, "visible", True) or page.update()
+            ),
+        ]
+        if e_admin():
+            botoes_produto.append(
+                ft.IconButton(
+                    icon=ft.Icons.DELETE, icon_color=ft.Colors.RED_600, icon_size=28,
+                    tooltip="Admin", on_click=apagar_produto
+                )
+            )
+
         page.add(
             ft.Row([
                 ft.Text(f"☕ {t('ola')}, {sessao['utilizador']}!", size=18, weight=ft.FontWeight.BOLD, color="#00704A", expand=True),
@@ -540,9 +555,9 @@ def main(page: ft.Page):
                 ft.IconButton(icon=ft.Icons.REFRESH, on_click=lambda e: (carregar_catalogo(), atualizar_lista())),
                 ft.TextButton(t("sair"), icon=ft.Icons.LOGOUT, on_click=sair)
             ]),
-            ft.Row([dropdown_produto, ft.IconButton(icon=ft.Icons.ADD_CIRCLE, icon_color="#00704A", icon_size=32, on_click=lambda e: setattr(painel_novo_produto, "visible", True) or page.update())]
-                 + ([ft.IconButton(icon=ft.Icons.DELETE, icon_color=ft.Colors.RED_600, icon_size=28, tooltip="Admin", on_click=apagar_produto)] if e_admin() else [])),
+            ft.Row(botoes_produto),
             msg_admin,
+            painel_novo_produto,
             ft.Row([nota, ft.Container(comentario, expand=True)]),
             ft.Row([botao_publicar, botao_cancelar]),
             ft.Divider(height=15, color="#00704A"),
@@ -556,6 +571,7 @@ def main(page: ft.Page):
             painel_filtros,
             lista_visual
         )
+        atualizar_lista()
         atualizar_lista()
 
     mostrar_ecra_login()
