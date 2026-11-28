@@ -303,6 +303,9 @@ def main(page: ft.Page):
         campo_user.label = t("user")
         campo_pin.label = t("pin")
         campo_seguranca.label = t("rec")
+        campo_user.width = 400
+        campo_pin.width = 400
+        campo_seguranca.width = 400
 
         if mensagem_erro.value in ["Palavra-passe incorreta!", "Incorrect password!"]:
             mensagem_erro.value = t("err_pin_inc")
@@ -313,54 +316,33 @@ def main(page: ft.Page):
 
         page.clean()
 
-        conteudo_login = ft.Column(
+        caixa_login = ft.Column(
             controls=[
-                ft.Text(
-                    "☕ Sip & Score 🍪",
-                    size=28,
-                    weight=ft.FontWeight.BOLD,
-                    color="#00704A",
-                    text_align=ft.TextAlign.CENTER
-                ),
+                ft.Text("☕ Sip & Score 🍪", size=28, weight=ft.FontWeight.BOLD,
+                        color="#00704A", text_align=ft.TextAlign.CENTER),
                 campo_user,
                 campo_pin,
                 campo_seguranca,
                 mensagem_erro,
-                ft.Button(
-                    t("entrar"),
-                    bgcolor="#00704A",
-                    color=ft.Colors.WHITE,
-                    width=400,
-                    height=45,
-                    on_click=fazer_login
-                ),
-                ft.OutlinedButton(
-                    t("criar_conta"),
-                    width=400,
-                    height=45,
-                    on_click=criar_conta
-                ),
-                ft.TextButton(
-                    t("esqueci"),
-                    on_click=mostrar_ecra_recuperar
-                )
+                ft.Button(t("entrar"), bgcolor="#00704A", color=ft.Colors.WHITE,
+                          width=400, height=45, on_click=fazer_login),
+                ft.OutlinedButton(t("criar_conta"), width=400, height=45, on_click=criar_conta),
+                ft.TextButton(t("esqueci"), on_click=mostrar_ecra_recuperar)
             ],
-            alignment=ft.MainAxisAlignment.CENTER,
+            width=400,
+            tight=True,
+            spacing=15,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            expand=True,
-            spacing=15
         )
 
         page.add(
-            ft.Row(
-                controls=[
-                    ft.Container(expand=True),
-                    botao_idioma()
-                ]
-            ),
-            conteudo_login
+            ft.Row([ft.Container(expand=True), botao_idioma()]),
+            ft.Container(
+                content=caixa_login,
+                alignment=ft.Alignment(0, 0),
+                expand=True,
+            )
         )
-
         page.update()
     # --- ECRÃ 2: CATÁLOGO E REVIEWS ---
     dropdown_produto = ft.Dropdown(border_radius=10, expand=True)
