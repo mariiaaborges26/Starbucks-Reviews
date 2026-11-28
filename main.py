@@ -318,7 +318,7 @@ def main(page: ft.Page):
             ft.OutlinedButton(t("criar_conta"), width=400, height=45, on_click=criar_conta),
             ft.TextButton(t("esqueci"), on_click=mostrar_ecra_recuperar)
         )
-        page.update()
+    page.update()
 
     # --- ECRÃ 2: CATÁLOGO E REVIEWS ---
     dropdown_produto = ft.Dropdown(border_radius=10, expand=True)
