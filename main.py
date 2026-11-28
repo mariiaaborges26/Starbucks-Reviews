@@ -299,7 +299,7 @@ def main(page: ft.Page):
         )
         page.update()
 
-        def mostrar_ecra_login():
+    def mostrar_ecra_login():
         campo_user.label = t("user")
         campo_pin.label = t("pin")
         campo_seguranca.label = t("rec")
