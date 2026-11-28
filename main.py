@@ -180,7 +180,7 @@ def password_segura(pw):
     return tem_letra and tem_numero and tem_especial
 
 def main(page: ft.Page):
-    page.title = "Starbucks Reviews"
+    page.title = "Sip & Score"
     page.theme_mode = ft.ThemeMode.LIGHT
     page.window_width = 450
     page.window_height = 800
@@ -312,7 +312,7 @@ def main(page: ft.Page):
         page.clean()
         page.add(
             ft.Row([ft.Container(expand=True), botao_idioma()]),
-            ft.Text("☕ Starbucks Reviews", size=28, weight=ft.FontWeight.BOLD, color="#00704A"),
+            ft.Text("☕ Sip & Score", size=28, weight=ft.FontWeight.BOLD, color="#00704A"),
             campo_user, campo_pin, campo_seguranca, mensagem_erro,
             ft.Button(t("entrar"), bgcolor="#00704A", color=ft.Colors.WHITE, width=400, height=45, on_click=fazer_login),
             ft.OutlinedButton(t("criar_conta"), width=400, height=45, on_click=criar_conta),
