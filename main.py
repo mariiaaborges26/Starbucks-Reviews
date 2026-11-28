@@ -533,7 +533,7 @@ def main(page: ft.Page):
 
         page.clean()
         carregar_catalogo()
-            botoes_produto = [
+        botoes_produto = [
             dropdown_produto,
             ft.IconButton(
                 icon=ft.Icons.ADD_CIRCLE, icon_color="#00704A", icon_size=32,
