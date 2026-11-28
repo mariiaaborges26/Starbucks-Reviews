@@ -299,27 +299,69 @@ def main(page: ft.Page):
         )
         page.update()
 
-    def mostrar_ecra_login():
+        def mostrar_ecra_login():
         campo_user.label = t("user")
         campo_pin.label = t("pin")
         campo_seguranca.label = t("rec")
+
         if mensagem_erro.value in ["Palavra-passe incorreta!", "Incorrect password!"]:
             mensagem_erro.value = t("err_pin_inc")
         elif mensagem_erro.value in ["Preencha o nome e a palavra-passe.", "Please enter your username and password."]:
             mensagem_erro.value = t("err_vazio")
         elif mensagem_erro.value in ["Utilizador não encontrado. Clique em 'Criar Nova Conta'.", "User not found. Click 'Create New Account'."]:
             mensagem_erro.value = t("err_nao_enc")
-        page.clean()
-        page.add(
-            ft.Row([ft.Container(expand=True), botao_idioma()]),
-            ft.Text("☕ Sip & Score 🍪", size=28, weight=ft.FontWeight.BOLD, color="#00704A"),
-            campo_user, campo_pin, campo_seguranca, mensagem_erro,
-            ft.Button(t("entrar"), bgcolor="#00704A", color=ft.Colors.WHITE, width=400, height=45, on_click=fazer_login),
-            ft.OutlinedButton(t("criar_conta"), width=400, height=45, on_click=criar_conta),
-            ft.TextButton(t("esqueci"), on_click=mostrar_ecra_recuperar)
-        )
-        page.update()
 
+        page.clean()
+
+        conteudo_login = ft.Column(
+            controls=[
+                ft.Text(
+                    "☕ Sip & Score 🍪",
+                    size=28,
+                    weight=ft.FontWeight.BOLD,
+                    color="#00704A",
+                    text_align=ft.TextAlign.CENTER
+                ),
+                campo_user,
+                campo_pin,
+                campo_seguranca,
+                mensagem_erro,
+                ft.Button(
+                    t("entrar"),
+                    bgcolor="#00704A",
+                    color=ft.Colors.WHITE,
+                    width=400,
+                    height=45,
+                    on_click=fazer_login
+                ),
+                ft.OutlinedButton(
+                    t("criar_conta"),
+                    width=400,
+                    height=45,
+                    on_click=criar_conta
+                ),
+                ft.TextButton(
+                    t("esqueci"),
+                    on_click=mostrar_ecra_recuperar
+                )
+            ],
+            alignment=ft.MainAxisAlignment.CENTER,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            expand=True,
+            spacing=15
+        )
+
+        page.add(
+            ft.Row(
+                controls=[
+                    ft.Container(expand=True),
+                    botao_idioma()
+                ]
+            ),
+            conteudo_login
+        )
+
+        page.update()
     # --- ECRÃ 2: CATÁLOGO E REVIEWS ---
     dropdown_produto = ft.Dropdown(border_radius=10, expand=True)
     novo_prod_nome = ft.TextField(border_radius=10)
