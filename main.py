@@ -310,7 +310,6 @@ def main(page: ft.Page):
         elif mensagem_erro.value in ["Utilizador não encontrado. Clique em 'Criar Nova Conta'.", "User not found. Click 'Create New Account'."]:
             mensagem_erro.value = t("err_nao_enc")
         page.clean()
-        page.clean()
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
     page.add(
         ft.Row([ft.Container(expand=True), botao_idioma()]),
