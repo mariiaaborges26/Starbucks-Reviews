@@ -128,7 +128,18 @@ TEXTOS = {
         "Anual": "Anual",
         "Sazonal": "Sazonal",
         "filtros": "Filtros",
-        "avaliar": "Avalie o produto"
+        "avaliar": "Avalie o produto",
+        "tutorial": "Ver tutorial",
+        "tutorial_titulo": "🧭 Guia rápido",
+        "tutorial_intro": "Estes são os botões principais da app:",
+        "tutorial_ok": "Entendi!",
+        "tutorial_settings": "A roda dentada abre as definições: mudar idioma, ver tutorial, sair ou eliminar a conta.",
+        "tutorial_refresh": "Atualiza o catálogo de produtos e a lista de reviews.",
+        "tutorial_avaliar": "Abre o painel para escolher um produto, dar nota e escrever uma review.",
+        "tutorial_filtros": "Mostra a pesquisa e os filtros por categoria e época.",
+        "tutorial_add": "Adiciona um novo produto ao menu global.",
+        "tutorial_delete": "Só para admin: apaga o produto selecionado e as reviews associadas.",
+        "tutorial_rever": "Podes voltar a ver este guia: roda dentada > Ver tutorial."
     },
     "en": {
         "user": "Username",
@@ -185,7 +196,18 @@ TEXTOS = {
         "Anual": "Year-round",
         "Sazonal": "Seasonal",
         "filtros": "Filters",
-        "avaliar": "Review an item"
+        "avaliar": "Review an item",
+        "tutorial": "View tutorial",
+        "tutorial_titulo": "🧭 Quick guide",
+        "tutorial_intro": "These are the main buttons in the app:",
+        "tutorial_ok": "Got it!",
+        "tutorial_settings": "The gear opens settings: change language, view tutorial, log out or delete your account.",
+        "tutorial_refresh": "Refreshes the product catalogue and the review list.",
+        "tutorial_avaliar": "Opens the panel to choose a product, rate it and write a review.",
+        "tutorial_filtros": "Shows search and filters by category and season.",
+        "tutorial_add": "Adds a new product to the global menu.",
+        "tutorial_delete": "Admin only: deletes the selected product and its reviews.",
+        "tutorial_rever": "You can reopen this guide: gear > View tutorial."
     }
 }
 
@@ -298,11 +320,57 @@ def main(page: ft.Page):
     def botao_idioma():
         label = "🇬🇧 EN" if sessao["idioma"] == "pt" else "🇵🇹 PT"
         return ft.OutlinedButton(label, on_click=mudar_idioma, height=34, style=estilo_contorno())
+    def fechar_tutorial(e=None):
+        if sessao["utilizador"]:
+            try:
+                supabase.table("utilizadores").update(
+                    {"tutorial_visto": True}
+                ).eq("nome_chave", sessao["utilizador"].lower()).execute()
+            except Exception as ex:
+                print("ERRO TUTORIAL:", repr(ex), flush=True)
+        page.pop_dialog()
+
+    def mostrar_tutorial(e=None):
+        passos = [
+            (ft.Icons.SETTINGS, t("tutorial_settings")),
+            (ft.Icons.REFRESH, t("tutorial_refresh")),
+            (ft.Icons.RATE_REVIEW, t("tutorial_avaliar")),
+            (ft.Icons.FILTER_LIST, t("tutorial_filtros")),
+            (ft.Icons.ADD_CIRCLE, t("tutorial_add")),
+        ]
+        if e_admin():
+            passos.append((ft.Icons.DELETE, t("tutorial_delete")))
+        passos.append((ft.Icons.HELP_OUTLINE, t("tutorial_rever")))
+        page.show_dialog(ft.AlertDialog(
+            modal=True,
+            title=ft.Text(t("tutorial_titulo")),
+            content=ft.Container(
+                width=420,
+                content=ft.Column([
+                    ft.Text(t("tutorial_intro"), size=14),
+                    *[
+                        ft.Row([
+                            ft.Icon(icone, color=COR, size=22),
+                            ft.Text(texto, size=13, expand=True),
+                        ], vertical_alignment=ft.CrossAxisAlignment.START)
+                        for icone, texto in passos
+                    ],
+                ], spacing=12, scroll=ft.ScrollMode.AUTO, tight=True),
+            ),
+            actions=[ft.TextButton(t("tutorial_ok"), on_click=fechar_tutorial)],
+            actions_alignment=ft.MainAxisAlignment.END,
+        ))
+
     def menu_definicoes():
         itens = [
             ft.PopupMenuItem(
                 content=ft.Text("🇬🇧 English" if sessao["idioma"] == "pt" else "🇵🇹 Português"),
                 on_click=mudar_idioma,
+            ),
+            ft.PopupMenuItem(
+                content=ft.Text(t("tutorial")),
+                icon=ft.Icons.HELP_OUTLINE,
+                on_click=mostrar_tutorial,
             ),
             ft.PopupMenuItem(
                 content=ft.Text(t("sair")),
@@ -350,6 +418,8 @@ def main(page: ft.Page):
         sessao["utilizador"] = utilizador_db["nome_original"]
         campo_pin.value, mensagem_erro.value = "", ""
         mostrar_ecra_principal()
+        if not utilizador_db.get("tutorial_visto"):
+            mostrar_tutorial()
 
     # --- REGISTO ---
     reg_user = campo(ft.Icons.PERSON_OUTLINE)
@@ -384,12 +454,14 @@ def main(page: ft.Page):
 
         supabase.table("utilizadores").insert({
             "nome_chave": nome.lower(), "nome_original": nome,
-            "pin": encriptar_texto(pin), "palavra_seguranca": encriptar_texto(seguranca)
+            "pin": encriptar_texto(pin), "palavra_seguranca": encriptar_texto(seguranca),
+            "tutorial_visto": False
         }).execute()
 
         sessao["utilizador"] = nome
         reg_user.value, reg_pin.value, reg_seg.value, reg_msg.value = "", "", "", ""
         mostrar_ecra_principal()
+        mostrar_tutorial()
 
     def mostrar_ecra_registo(e=None):
         ecra_atual[0] = "registo"
@@ -593,12 +665,12 @@ def main(page: ft.Page):
                     ft.IconButton(icon=ft.Icons.DELETE, icon_color=ft.Colors.RED_600, on_click=lambda e, rid=r["id"]: apagar_review(rid))
                 ]
             lista_visual.controls.append(ft.Container(
-                bgcolor="#FBF6EF", border=ft.Border.all(1, COR), border_radius=12, padding=10,
+                bgcolor="#FBF6EF", border=ft.Border.all(1, COR), border_radius=12, padding=12,
                 content=ft.Column([
                     ft.Row([ft.Text(r["produto"], weight=ft.FontWeight.BOLD, size=15, color=COR, expand=True), ft.Text("⭐" * int(r["nota"])), acoes]),
                     ft.Text(f"{t(info_prod['categoria'])} ({t(info_prod['epoca'])}) • {t('por')} {autor}", size=12, color=ft.Colors.GREY_700),
                     ft.Text(texto_coment, size=14)
-                ], spacing=2)
+                ], spacing=4)
             ))
         page.update()
 
@@ -659,6 +731,7 @@ def main(page: ft.Page):
     botao_publicar = ft.Button("Publicar", bgcolor=COR, color=ft.Colors.WHITE, expand=True, height=42, on_click=guardar_review)
     botao_cancelar = ft.Button("Cancelar", bgcolor=ft.Colors.GREY_400, color=ft.Colors.BLACK, height=42, visible=False, on_click=cancelar_edicao)
     painel_review = ft.Column(visible=False, spacing=6)
+
     
     def mostrar_ecra_principal():
         ecra_atual[0] = "principal"
@@ -724,6 +797,7 @@ def main(page: ft.Page):
             ft.Row([nota, ft.Container(comentario, expand=True)]),
             ft.Row([botao_publicar, botao_cancelar]),
         ]
+
         page.clean()
         carregar_catalogo()
         page.add(com_fundo(
