@@ -224,7 +224,13 @@ def com_fundo(*controlos, scroll=True, centrado=False):
     else:
         corpo = cartao
     return ft.Stack(
-        [ft.Image(src="fundo.jpg", fit=ft.BoxFit.COVER, expand=True), corpo],
+        [
+            ft.Image(
+                src="fundo.jpg", fit=ft.BoxFit.COVER,
+                left=0, top=0, right=0, bottom=0,
+            ),
+            ft.Container(corpo, left=0, top=0, right=0, bottom=0),
+        ],
         expand=True,
     )
 
