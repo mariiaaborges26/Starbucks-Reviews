@@ -203,7 +203,7 @@ def password_segura(pw):
     return tem_letra and tem_numero and tem_especial
 
 
-def com_fundo(*controlos, scroll=True, centrado=False):
+def com_fundo(*controlos, scroll=True, centrado=False, page_ref=None):
     cartao = ft.Container(
         padding=24, border_radius=24,
         bgcolor=ft.Colors.with_opacity(0.985, "#FFF5EA"),
@@ -225,7 +225,11 @@ def com_fundo(*controlos, scroll=True, centrado=False):
             ),
         )
     else:
-        corpo = cartao
+        largura = min((page_ref.width or 500) - 24, 500)   # 600 = largura máxima, ajusta ao gosto
+        cartao.expand = False
+        cartao.width = largura
+        cartao.height = (page_ref.height or 800) - 24 
+        corpo = ft.Row([cartao], alignment=ft.MainAxisAlignment.CENTER, vertical_alignment=ft.CrossAxisAlignment.STRETCH)
     return ft.Stack(
         [
             ft.Image(
@@ -746,6 +750,7 @@ def main(page: ft.Page):
             painel_filtros,
             lista_visual,
             scroll=False,
+            page_ref=page,
         ))
         atualizar_lista()
 
