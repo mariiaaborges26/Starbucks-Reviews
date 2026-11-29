@@ -729,7 +729,7 @@ def main(page: ft.Page):
             msg_admin,
             painel_novo_produto,
             ft.Row([
-                ft.FilledButton(t.("avaliar"), icon=ft.Icons.RATE_REVIEW, style=estilo_cheio(),
+                ft.FilledButton(t("avaliar"), icon=ft.Icons.RATE_REVIEW, style=estilo_cheio(),
                     on_click=lambda e: setattr(painel_review, "visible", not painel_review.visible) or page.update()),
             ]),
             painel_review,
