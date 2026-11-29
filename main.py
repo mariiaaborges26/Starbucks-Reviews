@@ -318,7 +318,7 @@ def main(page: ft.Page):
     def cabecalho_app():
         return [
             ft.Row([ft.Container(expand=True), botao_idioma()]),
-            centro(ft.Text("Sip & Score ☕🍪", size=32, weight=ft.FontWeight.BOLD, color=COR)),
+            centro(ft.Text("☕ Sip & Score 🍪", size=32, weight=ft.FontWeight.BOLD, color=COR)),
             centro(ft.Text(t("subtitulo"), size=14, color="#8B6F5A")),
             ft.Divider(height=20, color=COR),
         ]
