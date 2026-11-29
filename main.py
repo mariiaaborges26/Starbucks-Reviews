@@ -127,7 +127,8 @@ TEXTOS = {
         "Comida / Pastelaria": "Comida / Pastelaria",
         "Anual": "Anual",
         "Sazonal": "Sazonal",
-        "filtros": "Filtros"
+        "filtros": "Filtros",
+        "avaliar": "Avaliar"
     },
     "en": {
         "user": "Username",
@@ -183,7 +184,8 @@ TEXTOS = {
         "Comida / Pastelaria": "Food / Pastry",
         "Anual": "Year-round",
         "Sazonal": "Seasonal",
-        "filtros": "Filters"
+        "filtros": "Filters",
+        "avaliar": "Review"
     }
 }
 
@@ -534,6 +536,7 @@ def main(page: ft.Page):
         botao_publicar.content = ft.Text(t("guardar_alt"))
         botao_publicar.bgcolor = "#D97706"
         botao_cancelar.visible = True
+        painel_review.visible = True
         page.update()
 
     def cancelar_edicao(e=None):
@@ -542,6 +545,7 @@ def main(page: ft.Page):
         botao_publicar.content = ft.Text(t("publicar"))
         botao_publicar.bgcolor = COR
         botao_cancelar.visible = False
+        painel_review.visible = False
         page.update()
 
     def apagar_review(rid):
@@ -650,7 +654,11 @@ def main(page: ft.Page):
 
     botao_publicar = ft.Button("Publicar", bgcolor=COR, color=ft.Colors.WHITE, expand=True, height=42, on_click=guardar_review)
     botao_cancelar = ft.Button("Cancelar", bgcolor=ft.Colors.GREY_400, color=ft.Colors.BLACK, height=42, visible=False, on_click=cancelar_edicao)
-
+    painel_review = ft.Column([
+        ft.Row([nota, ft.Container(comentario, expand=True)]),
+        ft.Row([botao_publicar, botao_cancelar]),
+    ], visible=False, spacing=6)
+    
     def mostrar_ecra_principal():
         ecra_atual[0] = "principal"
         page.theme = ft.Theme(font_family="Quicksand")
@@ -720,8 +728,11 @@ def main(page: ft.Page):
             ft.Row(botoes_produto),
             msg_admin,
             painel_novo_produto,
-            ft.Row([nota, ft.Container(comentario, expand=True)]),
-            ft.Row([botao_publicar, botao_cancelar]),
+            ft.Row([
+                ft.FilledButton(t.("avaliar"), icon=ft.Icons.RATE_REVIEW, style=estilo_cheio(),
+                    on_click=lambda e: setattr(painel_review, "visible", not painel_review.visible) or page.update()),
+            ]),
+            painel_review,
             ft.Divider(height=15, color=COR),
             ft.Row([
                 ft.OutlinedButton(
