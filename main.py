@@ -423,8 +423,9 @@ def main(page: ft.Page):
 
     # --- REGISTO ---
     reg_user = campo(ft.Icons.PERSON_OUTLINE)
-    reg_pin = campo(ft.Icons.LOCK_OUTLINE, password=True, can_reveal_password=True)
-    reg_seg = campo(ft.Icons.HELP_OUTLINE)
+    reg_pin = campo(ft.Icons.LOCK_OUTLINE, password=True, can_reveal_password=True,
+                   on_submit=lambda e: criar_conta(e))
+    reg_seg = campo(ft.Icons.HELP_OUTLINE, on_submit=lambda e: criar_conta(e))
     reg_msg = ft.Text(color=ft.Colors.RED_600, size=14)
 
     def nome_existe(nome):
