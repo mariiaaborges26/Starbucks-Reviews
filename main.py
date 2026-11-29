@@ -92,7 +92,7 @@ TEXTOS = {
         "guardar_pin": "Guardar Nova Palavra-passe",
         "voltar_login": "Voltar ao Login",
         "pin_alterado": "Palavra-passe alterada! Já pode entrar.",
-        "subtitulo": "Rate & Review your favorite drinks",
+        "subtitulo": "Avalie & Comente sobre as suas bebidas favoritas",
         "bem_vindo": "Bem-Vinda de volta!\nEntra na tua conta para continuares",
         "sem_conta": "Não tem conta? Crie uma!",
         "registo_titulo": "Criar conta",
