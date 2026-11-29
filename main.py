@@ -258,6 +258,9 @@ def main(page: ft.Page):
     page.window_width = 450
     page.window_height = 800
     page.padding = 0
+    page.fonts = {
+        "Quicksand": "https://raw.githubusercontent.com/google/fonts/main/ofl/quicksand/Quicksand%5Bwght%5D.ttf",
+    }
 
     sessao = {"utilizador": None, "idioma": "pt"}
     id_edicao = [None]
@@ -360,6 +363,7 @@ def main(page: ft.Page):
 
     def mostrar_ecra_registo(e=None):
         ecra_atual[0] = "registo"
+        page.theme = ft.Theme()
         reg_user.label, reg_pin.label, reg_seg.label = t("user"), t("pin"), t("rec")
         reg_msg.value = ""
         page.clean()
@@ -375,7 +379,8 @@ def main(page: ft.Page):
 
     # --- RECUPERAR ---
     def mostrar_ecra_recuperar(e=None):
-        ecra_atual[0] = "recuperar"
+        ecra_atual[0] = "recuperar"        
+        page.theme = ft.Theme()
         rec_user = campo(ft.Icons.PERSON_OUTLINE, label=t("user"), value=campo_user.value)
         rec_seg = campo(ft.Icons.HELP_OUTLINE, label=t("rec"))
         rec_pin = campo(ft.Icons.LOCK_OUTLINE, label=t("rec_novo_pin"), password=True, can_reveal_password=True)
@@ -408,6 +413,7 @@ def main(page: ft.Page):
 
     def mostrar_ecra_login():
         ecra_atual[0] = "login"
+        page.theme = ft.Theme()
         campo_user.label = t("user")
         campo_pin.label = t("pin")
         if mensagem_erro.value in ["Palavra-passe incorreta!", "Incorrect password!"]:
@@ -626,6 +632,7 @@ def main(page: ft.Page):
 
     def mostrar_ecra_principal():
         ecra_atual[0] = "principal"
+        page.theme = ft.Theme(font_family="Quicksand")
         dropdown_produto.label = t("escolha_prod")
         txt_add_titulo.value = t("add_menu_titulo")
         novo_prod_nome.label = t("novo_prod_nome")
