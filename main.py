@@ -229,6 +229,7 @@ def com_fundo(*controlos, scroll=True, centrado=False, page_ref=None):
         cartao.expand = False
         cartao.width = largura
         cartao.height = (page_ref.height or 800) - 24 
+        margin=ft.Margin.symmetric(vertical=24)
         corpo = ft.Row([cartao], alignment=ft.MainAxisAlignment.CENTER, vertical_alignment=ft.CrossAxisAlignment.STRETCH)
     return ft.Stack(
         [
@@ -326,7 +327,6 @@ def main(page: ft.Page):
             ft.Row([ft.Container(expand=True), botao_idioma()]),
             centro(ft.Text("☕ Sip & Score 🍪", size=32, weight=ft.FontWeight.BOLD, color=COR)),
             centro(ft.Text(t("subtitulo"), size=14, color="#8B6F5A")),
-            ft.Divider(height=20, color=COR),
         ]
 
     # --- LOGIN ---
@@ -734,19 +734,16 @@ def main(page: ft.Page):
                 menu_definicoes(),
             ]),
             ft.Row([
-                ft.FilledButton(t("avaliar"), icon=ft.Icons.RATE_REVIEW, style=estilo_cheio(),
-                    on_click=lambda e: setattr(painel_review, "visible", not painel_review.visible) or page.update()),
-            ]),
-            painel_review,
-            ft.Divider(height=15, color=COR),
-            ft.Row([
+                ft.FilledButton(
+                    t("avaliar"), icon=ft.Icons.RATE_REVIEW, style=estilo_cheio(),
+                    on_click=lambda e: setattr(painel_review, "visible", not painel_review.visible) or page.update()
+                ),
                 ft.OutlinedButton(
-                    t("filtros"),
-                    icon=ft.Icons.FILTER_LIST,
-                    style=estilo_contorno(),
+                    t("filtros"), icon=ft.Icons.FILTER_LIST, style=estilo_contorno(),
                     on_click=lambda e: setattr(painel_filtros, "visible", not painel_filtros.visible) or page.update()
                 ),
-            ]),
+            ], wrap=True),
+            painel_review,
             painel_filtros,
             lista_visual,
             scroll=False,
