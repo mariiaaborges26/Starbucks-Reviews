@@ -247,10 +247,10 @@ def com_fundo(*controlos, scroll=True, centrado=False, page_ref=None):
             ),
         )
     else:
-        largura = min((page_ref.width or 700) - 24, 700)   # 600 = largura máxima, ajusta ao gosto
+        largura = min((page_ref.width or 700) - 24, 700)   # largura máxima do cartão
         cartao.expand = False
         cartao.width = largura
-        cartao.height = (page_ref.height or 800) - 24 
+        cartao.height = (page_ref.height or 800) - 8
         margin=ft.Margin.symmetric(vertical=24)
         corpo = ft.Row([cartao], alignment=ft.MainAxisAlignment.CENTER, vertical_alignment=ft.CrossAxisAlignment.STRETCH)
     return ft.Stack(
@@ -281,7 +281,8 @@ def estilo_contorno():
     return ft.ButtonStyle(color=COR, shape=ft.RoundedRectangleBorder(radius=30))
 
 
-def main(page: ft.Page):
+async def main(page: ft.Page):
+    prefs = ft.SharedPreferences()
     page.title = "Sip & Score"
     page.theme_mode = ft.ThemeMode.LIGHT
     page.window_width = 450
@@ -302,6 +303,12 @@ def main(page: ft.Page):
 
     def e_admin():
         return (sessao["utilizador"] or "").lower() == ADMIN_USER
+
+    def guardar_sessao(nome_chave):
+        page.run_task(prefs.set, "sessao_user", nome_chave)
+
+    def limpar_sessao():
+        page.run_task(prefs.remove, "sessao_user")
 
     def centro(controlo):
         return ft.Row([controlo], alignment=ft.MainAxisAlignment.CENTER)
@@ -417,6 +424,7 @@ def main(page: ft.Page):
             mensagem_erro.value = t("err_pin_inc"); page.update(); return
         sessao["utilizador"] = utilizador_db["nome_original"]
         campo_pin.value, mensagem_erro.value = "", ""
+        guardar_sessao(nome.lower())
         mostrar_ecra_principal()
         if not utilizador_db.get("tutorial_visto"):
             mostrar_tutorial()
@@ -424,7 +432,7 @@ def main(page: ft.Page):
     # --- REGISTO ---
     reg_user = campo(ft.Icons.PERSON_OUTLINE)
     reg_pin = campo(ft.Icons.LOCK_OUTLINE, password=True, can_reveal_password=True,
-                   on_submit=lambda e: criar_conta(e))
+                    on_submit=lambda e: criar_conta(e))
     reg_seg = campo(ft.Icons.HELP_OUTLINE, on_submit=lambda e: criar_conta(e))
     reg_msg = ft.Text(color=ft.Colors.RED_600, size=14)
 
@@ -461,6 +469,7 @@ def main(page: ft.Page):
 
         sessao["utilizador"] = nome
         reg_user.value, reg_pin.value, reg_seg.value, reg_msg.value = "", "", "", ""
+        guardar_sessao(nome.lower())
         mostrar_ecra_principal()
         mostrar_tutorial()
 
@@ -703,6 +712,7 @@ def main(page: ft.Page):
 
     def sair(e):
         cancelar_edicao()
+        limpar_sessao()
         sessao["utilizador"] = None
         campo_user.value, campo_pin.value, mensagem_erro.value = "", "", ""
         mostrar_ecra_login()
@@ -825,7 +835,22 @@ def main(page: ft.Page):
         ))
         atualizar_lista()
 
-    mostrar_ecra_login()
+    nome_guardado = await prefs.get("sessao_user")
+    utilizador_db = None
+    if nome_guardado:
+        try:
+            res = supabase.table("utilizadores").select("*").eq("nome_chave", nome_guardado).execute()
+            utilizador_db = next(iter(res.data), None)
+        except Exception as ex:
+            print("ERRO SESSAO:", repr(ex), flush=True)
+
+    if utilizador_db:
+        sessao["utilizador"] = utilizador_db["nome_original"]
+        mostrar_ecra_principal()
+        if not utilizador_db.get("tutorial_visto"):
+            mostrar_tutorial()
+    else:
+        mostrar_ecra_login()
 
 
 ft.run(
