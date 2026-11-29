@@ -247,7 +247,7 @@ def com_fundo(*controlos, scroll=True, centrado=False, page_ref=None):
             ),
         )
     else:
-        largura = min((page_ref.width or 570) - 24, 570)   # 600 = largura máxima, ajusta ao gosto
+        largura = min((page_ref.width or 700) - 24, 700)   # 600 = largura máxima, ajusta ao gosto
         cartao.expand = False
         cartao.width = largura
         cartao.height = (page_ref.height or 800) - 24 
