@@ -204,7 +204,7 @@ def password_segura(pw):
 def com_fundo(*controlos, scroll=True, centrado=False):
     cartao = ft.Container(
         padding=24, border_radius=24,
-        bgcolor=ft.Colors.with_opacity(0.95, "#FFF5EA"),
+        bgcolor=ft.Colors.with_opacity(0.985, "#FFF5EA"),
         content=ft.Column(
             list(controlos), spacing=12, expand=not centrado,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
