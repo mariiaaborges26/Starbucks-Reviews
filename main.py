@@ -291,6 +291,29 @@ def main(page: ft.Page):
     def botao_idioma():
         label = "🇬🇧 EN" if sessao["idioma"] == "pt" else "🇵🇹 PT"
         return ft.OutlinedButton(label, on_click=mudar_idioma, height=34, style=estilo_contorno())
+    def menu_definicoes():
+        itens = [
+            ft.PopupMenuItem(
+                content=ft.Text("🇬🇧 English" if sessao["idioma"] == "pt" else "🇵🇹 Português"),
+                on_click=mudar_idioma,
+            ),
+            ft.PopupMenuItem(
+                content=ft.Text(t("sair")),
+                icon=ft.Icons.LOGOUT,
+                on_click=sair,
+            ),
+        ]
+        if not e_admin():
+            itens.append(ft.PopupMenuItem(
+                content=ft.Text(t("apagar_conta"), color=ft.Colors.RED_600),
+                icon=ft.Icons.DELETE_FOREVER,
+                on_click=pedir_apagar_conta,
+            ))
+        return ft.PopupMenuButton(
+            icon=ft.Icons.SETTINGS,  # ou ft.Icons.MORE_VERT para os três pontinhos
+            icon_color=COR,
+            items=itens,
+        )
 
     def cabecalho_app():
         return [
@@ -691,9 +714,8 @@ def main(page: ft.Page):
         page.add(com_fundo(
             ft.Row([
                 ft.Text(f"☕ {t('ola')}, {sessao['utilizador']}!", size=18, weight=ft.FontWeight.BOLD, color=COR, expand=True),
-                botao_idioma(),
                 ft.IconButton(icon=ft.Icons.REFRESH, on_click=lambda e: (carregar_catalogo(), atualizar_lista())),
-                ft.TextButton(t("sair"), icon=ft.Icons.LOGOUT, on_click=sair)
+                menu_definicoes(),
             ]),
             ft.Row(botoes_produto),
             msg_admin,
@@ -707,11 +729,6 @@ def main(page: ft.Page):
                     icon=ft.Icons.FILTER_LIST,
                     style=estilo_contorno(),
                     on_click=lambda e: setattr(painel_filtros, "visible", not painel_filtros.visible) or page.update()
-                ),
-                ft.Container(expand=True),
-                ft.TextButton(
-                    t("apagar_conta"), icon=ft.Icons.DELETE_FOREVER, on_click=pedir_apagar_conta,
-                    style=ft.ButtonStyle(color=ft.Colors.RED_600)
                 ),
             ]),
             painel_filtros,
