@@ -207,6 +207,7 @@ def com_fundo(*controlos, scroll=True, centrado=False):
         bgcolor=ft.Colors.with_opacity(0.85, "#FFF5EA"),
         content=ft.Column(
             list(controlos), spacing=12, expand=not centrado,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
             scroll=ft.ScrollMode.AUTO if scroll else None,
         ),
         col={"xs": 12, "md": 8, "lg": 5},
