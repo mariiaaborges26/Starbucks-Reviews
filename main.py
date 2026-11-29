@@ -713,13 +713,13 @@ def main(page: ft.Page):
                     tooltip="Admin", on_click=apagar_produto
                 )
             )
-            painel_review = ft.Column([
-                ft.Row(botoes_produto),   
-                msg_admin,
-                painel_novo_produto,
-                ft.Row([nota, ft.Container(comentario, expand=True)]),
-                ft.Row([botao_publicar, botao_cancelar]),
-              ], visible=False, spacing=6)
+        painel_review = ft.Column([
+            ft.Row(botoes_produto),   
+            msg_admin,
+            painel_novo_produto,
+            ft.Row([nota, ft.Container(comentario, expand=True)]),
+            ft.Row([botao_publicar, botao_cancelar]),
+        ], visible=False, spacing=6)
 
         page.clean()
         carregar_catalogo()
@@ -729,7 +729,6 @@ def main(page: ft.Page):
                 ft.IconButton(icon=ft.Icons.REFRESH, on_click=lambda e: (carregar_catalogo(), atualizar_lista())),
                 menu_definicoes(),
             ]),
-            ft.Row(botoes_produto),
             ft.Row([
                 ft.FilledButton(t("avaliar"), icon=ft.Icons.RATE_REVIEW, style=estilo_cheio(),
                     on_click=lambda e: setattr(painel_review, "visible", not painel_review.visible) or page.update()),
