@@ -11,7 +11,10 @@ SUPABASE_URL = "https://bnnprbudzqtkbaagoasw.supabase.co"
 SUPABASE_KEY = "sb_publishable_h4ztQ1CapJXv_35DP3xcBw_TQ3T347Z"
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+COR = "#4E5F4B"
 ADMIN_USER = os.environ.get("ADMIN_USER", "mariiaaborges").lower()
+
 
 def _http_json(req, timeout=10):
     return json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8"))
@@ -75,20 +78,24 @@ TEXTOS = {
         "pin": "PIN ou Palavra-passe",
         "rec": "Palavra de recuperação (ex: nome do animal)",
         "entrar": "Entrar",
-        "criar_conta": "Criar Nova Conta",
+        "criar_conta": "Criar Conta",
         "esqueci": "Esqueci-me da palavra-passe / PIN",
         "err_vazio": "Preencha o nome e a palavra-passe.",
         "verificando": "A verificar...",
-        "err_nao_enc": "Utilizador não encontrado. Clique em 'Criar Nova Conta'.",
+        "err_nao_enc": "Utilizador não encontrado. Clique em 'Não tem conta? Crie uma!'.",
         "err_pin_inc": "Palavra-passe incorreta!",
-        "aviso_rec": "Preencha também a palavra de recuperação e clique novamente em 'Criar Nova Conta'.",
         "err_pass_fraca": "A palavra-passe deve ter mín. 6 caracteres, letras, números e 1 símbolo (ex: !@#$).",
         "err_campos": "Preencha todos os campos corretamente.",
+        "err_nome_existe": "Já existe alguém com esse nome de utilizador!",
         "rec_titulo": "🔑 Recuperar Acesso",
         "rec_novo_pin": "Nova Palavra-passe",
         "guardar_pin": "Guardar Nova Palavra-passe",
         "voltar_login": "Voltar ao Login",
         "pin_alterado": "Palavra-passe alterada! Já pode entrar.",
+        "subtitulo": "Rate & Review your favorite drinks",
+        "bem_vindo": "Bem-Vinda de volta!\nEntra na tua conta para continuares",
+        "sem_conta": "Não tem conta? Crie uma!",
+        "registo_titulo": "Criar conta",
         "ola": "Olá",
         "sair": "Sair",
         "escolha_prod": "Escolha o produto",
@@ -109,34 +116,42 @@ TEXTOS = {
         "por": "por",
         "err_prod_existe": "Esse produto já existe na lista!",
         "err_esc_prod": "Escolha um produto",
+        "confirmar_apagar": "Clique outra vez para apagar",
+        "apagar_conta": "Eliminar conta",
+        "apagar_conta_titulo": "Eliminar a sua conta?",
+        "apagar_conta_aviso": "A conta será eliminada de forma permanente. Os seus comentários ficam na app, mas deixam de ter o seu nome.",
+        "apagar_conta_confirmar": "Eliminar",
+        "conta_eliminada": "Conta eliminada",
         "Bebida Quente": "Bebida Quente",
         "Bebida Fria": "Bebida Fria",
         "Comida / Pastelaria": "Comida / Pastelaria",
         "Anual": "Anual",
         "Sazonal": "Sazonal",
-        "filtros": "Filtros",
-        "err_nome_existe": "Já existe alguém com esse nome de utilizador!",
-        "confirmar_apagar": "Clique outra vez para apagar"
+        "filtros": "Filtros"
     },
     "en": {
         "user": "Username",
         "pin": "PIN or Password",
         "rec": "Recovery word (e.g., pet's name)",
         "entrar": "Log In",
-        "criar_conta": "Create New Account",
+        "criar_conta": "Create Account",
         "esqueci": "Forgot password / PIN",
         "err_vazio": "Please enter your username and password.",
         "verificando": "Checking...",
-        "err_nao_enc": "User not found. Click 'Create New Account'.",
+        "err_nao_enc": "User not found. Click 'Don't have an account? Create one!'.",
         "err_pin_inc": "Incorrect password!",
-        "aviso_rec": "Also fill in the recovery word and click 'Create New Account' again.",
         "err_pass_fraca": "Password needs min. 6 chars, letters, numbers & 1 symbol (e.g., !@#$).",
         "err_campos": "Please fill in all fields correctly.",
+        "err_nome_existe": "Someone already has that username!",
         "rec_titulo": "🔑 Recover Access",
         "rec_novo_pin": "New Password",
         "guardar_pin": "Save New Password",
         "voltar_login": "Back to Login",
         "pin_alterado": "Password updated! You can log in now.",
+        "subtitulo": "Rate & Review your favorite drinks",
+        "bem_vindo": "Welcome back!\nLog in to your account to continue",
+        "sem_conta": "Don't have an account? Create one!",
+        "registo_titulo": "Create account",
         "ola": "Hello",
         "sair": "Log Out",
         "escolha_prod": "Choose item",
@@ -157,19 +172,25 @@ TEXTOS = {
         "por": "by",
         "err_prod_existe": "This item is already on the list!",
         "err_esc_prod": "Choose an item",
+        "confirmar_apagar": "Click again to delete",
+        "apagar_conta": "Delete account",
+        "apagar_conta_titulo": "Delete your account?",
+        "apagar_conta_aviso": "Your account will be permanently deleted. Your reviews stay in the app, but will no longer show your name.",
+        "apagar_conta_confirmar": "Delete",
+        "conta_eliminada": "Deleted account",
         "Bebida Quente": "Hot Drink",
         "Bebida Fria": "Cold Drink",
         "Comida / Pastelaria": "Food / Pastry",
         "Anual": "Year-round",
         "Sazonal": "Seasonal",
-        "filtros": "Filters",
-        "err_nome_existe": "Someone already has that username!",
-        "confirmar_apagar": "Click again to delete"
+        "filtros": "Filters"
     }
 }
 
+
 def encriptar_texto(texto):
     return hashlib.sha256(texto.strip().lower().encode()).hexdigest()
+
 
 def password_segura(pw):
     if len(pw) < 6:
@@ -179,38 +200,98 @@ def password_segura(pw):
     tem_especial = bool(re.search(r"[^a-zA-Z0-9\s]", pw))
     return tem_letra and tem_numero and tem_especial
 
+
+def com_fundo(*controlos, scroll=True, centrado=False):
+    cartao = ft.Container(
+        padding=24, border_radius=24,
+        bgcolor=ft.Colors.with_opacity(0.85, "#FFF5EA"),
+        content=ft.Column(
+            list(controlos), spacing=12, expand=not centrado,
+            scroll=ft.ScrollMode.AUTO if scroll else None,
+        ),
+        col={"xs": 12, "md": 8, "lg": 5},
+        expand=not centrado,
+        margin=0 if centrado else 12,
+    )
+    if centrado:
+        corpo = ft.Container(
+            expand=True, padding=12,
+            content=ft.Column(
+                [ft.ResponsiveRow([cartao], alignment=ft.MainAxisAlignment.CENTER)],
+                alignment=ft.MainAxisAlignment.CENTER, scroll=ft.ScrollMode.AUTO, expand=True,
+            ),
+        )
+    else:
+        corpo = cartao
+    return ft.Stack(
+        [ft.Image(src="fundo.jpg", fit=ft.BoxFit.COVER, expand=True), corpo],
+        expand=True,
+    )
+
+
+def campo(icone, **kw):
+    return ft.TextField(
+        border_radius=30, filled=True, prefix_icon=icone,
+        bgcolor=ft.Colors.with_opacity(0.7, ft.Colors.WHITE),
+        border_color="#D9C7B8", **kw
+    )
+
+
+def estilo_cheio():
+    return ft.ButtonStyle(bgcolor=COR, color=ft.Colors.WHITE, shape=ft.RoundedRectangleBorder(radius=30))
+
+
+def estilo_contorno():
+    return ft.ButtonStyle(color=COR, shape=ft.RoundedRectangleBorder(radius=30))
+
+
 def main(page: ft.Page):
     page.title = "Sip & Score"
     page.theme_mode = ft.ThemeMode.LIGHT
     page.window_width = 450
     page.window_height = 800
-    page.padding = 20
+    page.padding = 0
 
     sessao = {"utilizador": None, "idioma": "pt"}
     id_edicao = [None]
     catalogo_produtos = []
+    ecra_atual = [None]
 
     def t(chave):
         return TEXTOS[sessao["idioma"]].get(chave, chave)
-        
+
     def e_admin():
         return (sessao["utilizador"] or "").lower() == ADMIN_USER
+
+    def centro(controlo):
+        return ft.Row([controlo], alignment=ft.MainAxisAlignment.CENTER)
 
     def mudar_idioma(e):
         sessao["idioma"] = "en" if sessao["idioma"] == "pt" else "pt"
         if sessao["utilizador"]:
             mostrar_ecra_principal()
+        elif ecra_atual[0] == "registo":
+            mostrar_ecra_registo()
+        elif ecra_atual[0] == "recuperar":
+            mostrar_ecra_recuperar()
         else:
             mostrar_ecra_login()
 
     def botao_idioma():
         label = "🇬🇧 EN" if sessao["idioma"] == "pt" else "🇵🇹 PT"
-        return ft.OutlinedButton(label, on_click=mudar_idioma, height=34)
+        return ft.OutlinedButton(label, on_click=mudar_idioma, height=34, style=estilo_contorno())
 
-    # --- ECRÃ 1: LOGIN ---
-    campo_user = ft.TextField(border_radius=10)
-    campo_pin = ft.TextField(password=True, can_reveal_password=True, border_radius=10, on_submit=lambda e: fazer_login(e))
-    campo_seguranca = ft.TextField(border_radius=10, visible=False)
+    def cabecalho_app():
+        return [
+            ft.Row([ft.Container(expand=True), botao_idioma()]),
+            centro(ft.Text("Sip & Score ☕🍪", size=32, weight=ft.FontWeight.BOLD, color=COR)),
+            centro(ft.Text(t("subtitulo"), size=14, color="#8B6F5A")),
+            ft.Divider(height=20, color=COR),
+        ]
+
+    # --- LOGIN ---
+    campo_user = campo(ft.Icons.PERSON_OUTLINE)
+    campo_pin = campo(ft.Icons.LOCK_OUTLINE, password=True, can_reveal_password=True, on_submit=lambda e: fazer_login(e))
     mensagem_erro = ft.Text(color=ft.Colors.RED_600, size=14)
 
     def fazer_login(e):
@@ -230,34 +311,36 @@ def main(page: ft.Page):
         campo_pin.value, mensagem_erro.value = "", ""
         mostrar_ecra_principal()
 
+    # --- REGISTO ---
+    reg_user = campo(ft.Icons.PERSON_OUTLINE)
+    reg_pin = campo(ft.Icons.LOCK_OUTLINE, password=True, can_reveal_password=True)
+    reg_seg = campo(ft.Icons.HELP_OUTLINE)
+    reg_msg = ft.Text(color=ft.Colors.RED_600, size=14)
+
     def nome_existe(nome):
         res = supabase.table("utilizadores").select("id").eq("nome_chave", nome.lower()).execute()
         return bool(res.data)
 
+    def verificar_nome_reg(e):
+        nome = " ".join(reg_user.value.split())
+        reg_msg.color = ft.Colors.RED_600
+        reg_msg.value = t("err_nome_existe") if nome and nome_existe(nome) else ""
+        page.update()
+
+    reg_user.on_blur = verificar_nome_reg
+
     def criar_conta(e):
-        nome = " ".join(campo_user.value.split())
-        mensagem_erro.color = ft.Colors.RED_600
+        nome = " ".join(reg_user.value.split())
+        pin = reg_pin.value.strip()
+        seguranca = reg_seg.value.strip()
+        reg_msg.color = ft.Colors.RED_600
 
-        if not nome:
-            mensagem_erro.value = t("err_vazio"); page.update(); return
+        if not nome or not pin or not seguranca:
+            reg_msg.value = t("err_campos"); page.update(); return
         if nome_existe(nome):
-            campo_seguranca.visible = False
-            mensagem_erro.value = t("err_nome_existe")
-            campo_user.focus(); page.update(); return
-
-        if not campo_seguranca.visible:
-            campo_seguranca.visible = True
-            mensagem_erro.color = "#00704A"
-            mensagem_erro.value = t("aviso_rec")
-            page.update(); return
-
-        pin = campo_pin.value.strip()
-        seguranca = campo_seguranca.value.strip()
-
-        if not seguranca:
-            mensagem_erro.value = t("err_campos"); page.update(); return
+            reg_msg.value = t("err_nome_existe"); reg_user.focus(); page.update(); return
         if not password_segura(pin):
-            mensagem_erro.value = t("err_pass_fraca"); page.update(); return
+            reg_msg.value = t("err_pass_fraca"); page.update(); return
 
         supabase.table("utilizadores").insert({
             "nome_chave": nome.lower(), "nome_original": nome,
@@ -265,14 +348,30 @@ def main(page: ft.Page):
         }).execute()
 
         sessao["utilizador"] = nome
-        campo_pin.value, campo_seguranca.value, mensagem_erro.value = "", "", ""
-        campo_seguranca.visible = False
+        reg_user.value, reg_pin.value, reg_seg.value, reg_msg.value = "", "", "", ""
         mostrar_ecra_principal()
 
+    def mostrar_ecra_registo(e=None):
+        ecra_atual[0] = "registo"
+        reg_user.label, reg_pin.label, reg_seg.label = t("user"), t("pin"), t("rec")
+        reg_msg.value = ""
+        page.clean()
+        page.add(com_fundo(
+            *cabecalho_app(),
+            centro(ft.Text(t("registo_titulo"), size=18, weight=ft.FontWeight.W_600)),
+            reg_user, reg_pin, reg_seg, reg_msg,
+            ft.Button(t("criar_conta"), style=estilo_cheio(), width=400, height=45, on_click=criar_conta),
+            ft.TextButton(t("voltar_login"), on_click=lambda ev: mostrar_ecra_login()),
+            centrado=True,
+        ))
+        page.update()
+
+    # --- RECUPERAR ---
     def mostrar_ecra_recuperar(e=None):
-        rec_user = ft.TextField(label=t("user"), value=campo_user.value, border_radius=10)
-        rec_seg = ft.TextField(label=t("rec"), border_radius=10)
-        rec_pin = ft.TextField(label=t("rec_novo_pin"), password=True, can_reveal_password=True, border_radius=10)
+        ecra_atual[0] = "recuperar"
+        rec_user = campo(ft.Icons.PERSON_OUTLINE, label=t("user"), value=campo_user.value)
+        rec_seg = campo(ft.Icons.HELP_OUTLINE, label=t("rec"))
+        rec_pin = campo(ft.Icons.LOCK_OUTLINE, label=t("rec_novo_pin"), password=True, can_reveal_password=True)
         rec_msg = ft.Text(color=ft.Colors.RED_600, size=14)
 
         def redefinir(ev):
@@ -286,70 +385,48 @@ def main(page: ft.Page):
             if not utilizador_db or utilizador_db["palavra_seguranca"] != encriptar_texto(seg):
                 rec_msg.value = t("err_pin_inc"); page.update(); return
             supabase.table("utilizadores").update({"pin": encriptar_texto(npin)}).eq("nome_chave", nome.lower()).execute()
-            mensagem_erro.color = "#00704A"; mensagem_erro.value = t("pin_alterado")
+            mensagem_erro.color = COR; mensagem_erro.value = t("pin_alterado")
             mostrar_ecra_login()
 
         page.clean()
-        page.add(
+        page.add(com_fundo(
             ft.Row([ft.Container(expand=True), botao_idioma()]),
-            ft.Text(t("rec_titulo"), size=26, weight=ft.FontWeight.BOLD, color="#00704A"),
+            ft.Text(t("rec_titulo"), size=26, weight=ft.FontWeight.BOLD, color=COR),
             rec_user, rec_seg, rec_pin, rec_msg,
-            ft.Button(t("guardar_pin"), bgcolor="#00704A", color=ft.Colors.WHITE, width=400, height=45, on_click=redefinir),
-            ft.TextButton(t("voltar_login"), on_click=lambda ev: mostrar_ecra_login())
-        )
+            ft.Button(t("guardar_pin"), style=estilo_cheio(), width=400, height=45, on_click=redefinir),
+            ft.TextButton(t("voltar_login"), on_click=lambda ev: mostrar_ecra_login()),
+            centrado=True,
+        ))
         page.update()
 
     def mostrar_ecra_login():
+        ecra_atual[0] = "login"
         campo_user.label = t("user")
         campo_pin.label = t("pin")
-        campo_seguranca.label = t("rec")
-        campo_user.width = 400
-        campo_pin.width = 400
-        campo_seguranca.width = 400
-
         if mensagem_erro.value in ["Palavra-passe incorreta!", "Incorrect password!"]:
             mensagem_erro.value = t("err_pin_inc")
         elif mensagem_erro.value in ["Preencha o nome e a palavra-passe.", "Please enter your username and password."]:
             mensagem_erro.value = t("err_vazio")
-        elif mensagem_erro.value in ["Utilizador não encontrado. Clique em 'Criar Nova Conta'.", "User not found. Click 'Create New Account'."]:
-            mensagem_erro.value = t("err_nao_enc")
-
         page.clean()
-
-        caixa_login = ft.Column(
-            controls=[
-                ft.Text("☕ Sip & Score 🍪", size=28, weight=ft.FontWeight.BOLD,
-                        color="#00704A", text_align=ft.TextAlign.CENTER),
-                campo_user,
-                campo_pin,
-                campo_seguranca,
-                mensagem_erro,
-                ft.Button(t("entrar"), bgcolor="#00704A", color=ft.Colors.WHITE,
-                          width=400, height=45, on_click=fazer_login),
-                ft.OutlinedButton(t("criar_conta"), width=400, height=45, on_click=criar_conta),
-                ft.TextButton(t("esqueci"), on_click=mostrar_ecra_recuperar)
-            ],
-            width=400,
-            tight=True,
-            spacing=15,
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-        )
-
-        page.add(
-            ft.Row([ft.Container(expand=True), botao_idioma()]),
-            ft.Container(
-                content=caixa_login,
-                alignment=ft.Alignment(0, 0),
-                expand=True,
-            )
-        )
+        page.add(com_fundo(
+            *cabecalho_app(),
+            centro(ft.Text(t("bem_vindo"), size=18, weight=ft.FontWeight.W_600, text_align=ft.TextAlign.CENTER)),
+            campo_user, campo_pin, mensagem_erro,
+            ft.Button(t("entrar"), style=estilo_cheio(), width=400, height=45, on_click=fazer_login),
+            ft.OutlinedButton(t("sem_conta"), style=estilo_contorno(), width=400, height=45, on_click=mostrar_ecra_registo),
+            ft.TextButton(t("esqueci"), on_click=mostrar_ecra_recuperar),
+            centrado=True,
+        ))
         page.update()
-    # --- ECRÃ 2: CATÁLOGO E REVIEWS ---
+
+    # --- ECRÃ PRINCIPAL ---
     dropdown_produto = ft.Dropdown(border_radius=10, expand=True)
     novo_prod_nome = ft.TextField(border_radius=10)
     novo_prod_cat = ft.Dropdown(border_radius=10, expand=True, value="Bebida Fria")
     novo_prod_epoca = ft.Dropdown(border_radius=10, expand=True, value="Anual")
     msg_novo_prod = ft.Text(color=ft.Colors.RED_600, size=12)
+    msg_admin = ft.Text(size=12, color=ft.Colors.RED_600)
+    pendente_apagar = [None]
 
     def carregar_catalogo(selecionar_nome=None):
         nonlocal catalogo_produtos
@@ -373,12 +450,28 @@ def main(page: ft.Page):
         painel_novo_produto.visible = False
         carregar_catalogo(selecionar_nome=nome)
 
-    txt_add_titulo = ft.Text(weight=ft.FontWeight.BOLD, color="#00704A")
-    btn_guardar_menu = ft.Button("Guardar", bgcolor="#00704A", color=ft.Colors.WHITE, on_click=guardar_novo_produto)
+    def apagar_produto(e):
+        nome = dropdown_produto.value
+        if not nome:
+            msg_admin.value = t("err_esc_prod"); page.update(); return
+        if pendente_apagar[0] != nome:
+            pendente_apagar[0] = nome
+            msg_admin.value = f"{t('confirmar_apagar')} '{nome}'"
+            page.update(); return
+        supabase.table("reviews").delete().eq("produto", nome).execute()
+        supabase.table("produtos").delete().eq("nome", nome).execute()
+        pendente_apagar[0] = None
+        msg_admin.value = ""
+        dropdown_produto.value = None
+        carregar_catalogo()
+        atualizar_lista()
+
+    txt_add_titulo = ft.Text(weight=ft.FontWeight.BOLD, color=COR)
+    btn_guardar_menu = ft.Button("Guardar", bgcolor=COR, color=ft.Colors.WHITE, on_click=guardar_novo_produto)
     btn_fechar_menu = ft.TextButton("Fechar", on_click=lambda e: setattr(painel_novo_produto, "visible", False) or page.update())
 
     painel_novo_produto = ft.Container(
-        visible=False, bgcolor="#E8F5E9", padding=12, border_radius=10, border=ft.Border.all(1, "#00704A"),
+        visible=False, bgcolor="#F3E9DD", padding=12, border_radius=10, border=ft.Border.all(1, COR),
         content=ft.Column([
             txt_add_titulo,
             novo_prod_nome,
@@ -413,7 +506,7 @@ def main(page: ft.Page):
         id_edicao[0] = None
         dropdown_produto.value, comentario.value = None, ""
         botao_publicar.content = ft.Text(t("publicar"))
-        botao_publicar.bgcolor = "#00704A"
+        botao_publicar.bgcolor = COR
         botao_cancelar.visible = False
         page.update()
 
@@ -443,10 +536,14 @@ def main(page: ft.Page):
             else:
                 texto_coment = r.get("comentario_" + sessao["idioma"]) or r["comentario"]
 
+            autor = r["utilizador"]
+            if autor == TEXTOS["pt"]["conta_eliminada"]:
+                autor = t("conta_eliminada")
+
             acoes = ft.Row(spacing=0)
             if r["utilizador"].lower() == nome_logado:
                 acoes.controls = [
-                    ft.IconButton(icon=ft.Icons.EDIT, icon_color="#00704A", on_click=lambda e, rev=r: iniciar_edicao(rev)),
+                    ft.IconButton(icon=ft.Icons.EDIT, icon_color=COR, on_click=lambda e, rev=r: iniciar_edicao(rev)),
                     ft.IconButton(icon=ft.Icons.DELETE, icon_color=ft.Colors.RED_600, on_click=lambda e, rid=r["id"]: apagar_review(rid))
                 ]
             elif e_admin():
@@ -454,15 +551,14 @@ def main(page: ft.Page):
                     ft.IconButton(icon=ft.Icons.DELETE, icon_color=ft.Colors.RED_600, on_click=lambda e, rid=r["id"]: apagar_review(rid))
                 ]
             lista_visual.controls.append(ft.Container(
-                bgcolor="#F1F8F5", border=ft.Border.all(1, "#00704A"), border_radius=12, padding=12,
+                bgcolor="#FBF6EF", border=ft.Border.all(1, COR), border_radius=12, padding=12,
                 content=ft.Column([
-                    ft.Row([ft.Text(r["produto"], weight=ft.FontWeight.BOLD, size=15, color="#00704A", expand=True), ft.Text("⭐" * int(r["nota"])), acoes]),
-                    ft.Text(f"{t(info_prod['categoria'])} ({t(info_prod['epoca'])}) • {t('por')} {r['utilizador']}", size=12, color=ft.Colors.GREY_700),
+                    ft.Row([ft.Text(r["produto"], weight=ft.FontWeight.BOLD, size=15, color=COR, expand=True), ft.Text("⭐" * int(r["nota"])), acoes]),
+                    ft.Text(f"{t(info_prod['categoria'])} ({t(info_prod['epoca'])}) • {t('por')} {autor}", size=12, color=ft.Colors.GREY_700),
                     ft.Text(texto_coment, size=14)
                 ], spacing=4)
             ))
         page.update()
-
 
     def guardar_review(e):
         if not dropdown_produto.value:
@@ -491,30 +587,38 @@ def main(page: ft.Page):
         atualizar_lista()
 
     def sair(e):
-        cancelar_edicao(); sessao["utilizador"] = None; campo_user.value, campo_pin.value, campo_seguranca.value, mensagem_erro.value = "", "", "", ""; campo_seguranca.visible = False; mostrar_ecra_login()
+        cancelar_edicao()
+        sessao["utilizador"] = None
+        campo_user.value, campo_pin.value, mensagem_erro.value = "", "", ""
+        mostrar_ecra_login()
 
-    botao_publicar = ft.Button("Publicar", bgcolor="#00704A", color=ft.Colors.WHITE, expand=True, height=42, on_click=guardar_review)
+    def pedir_apagar_conta(e):
+        if e_admin():
+            return
+
+        def confirmar(ev):
+            nome_original = sessao["utilizador"]
+            supabase.table("reviews").update({"utilizador": TEXTOS["pt"]["conta_eliminada"]}).eq("utilizador", nome_original).execute()
+            supabase.table("utilizadores").delete().eq("nome_chave", nome_original.lower()).execute()
+            page.pop_dialog()
+            sair(None)
+
+        page.show_dialog(ft.AlertDialog(
+            modal=True,
+            title=ft.Text(t("apagar_conta_titulo")),
+            content=ft.Text(t("apagar_conta_aviso")),
+            actions=[
+                ft.TextButton(t("cancelar"), on_click=lambda ev: page.pop_dialog()),
+                ft.TextButton(t("apagar_conta_confirmar"), on_click=confirmar, style=ft.ButtonStyle(color=ft.Colors.RED_600)),
+            ],
+            actions_alignment=ft.MainAxisAlignment.END,
+        ))
+
+    botao_publicar = ft.Button("Publicar", bgcolor=COR, color=ft.Colors.WHITE, expand=True, height=42, on_click=guardar_review)
     botao_cancelar = ft.Button("Cancelar", bgcolor=ft.Colors.GREY_400, color=ft.Colors.BLACK, height=42, visible=False, on_click=cancelar_edicao)
-    msg_admin = ft.Text(size=12, color=ft.Colors.RED_600)
-    pendente_apagar = [None]
 
-    def apagar_produto(e):
-        nome = dropdown_produto.value
-        if not nome:
-            msg_admin.value = t("err_esc_prod"); page.update(); return
-        if pendente_apagar[0] != nome:
-            pendente_apagar[0] = nome
-            msg_admin.value = f"{t('confirmar_apagar')} '{nome}'"
-            page.update(); return
-        supabase.table("reviews").delete().eq("produto", nome).execute()
-        supabase.table("produtos").delete().eq("nome", nome).execute()
-        pendente_apagar[0] = None
-        msg_admin.value = ""
-        dropdown_produto.value = None
-        carregar_catalogo()
-        atualizar_lista()
-        
     def mostrar_ecra_principal():
+        ecra_atual[0] = "principal"
         dropdown_produto.label = t("escolha_prod")
         txt_add_titulo.value = t("add_menu_titulo")
         novo_prod_nome.label = t("novo_prod_nome")
@@ -555,12 +659,10 @@ def main(page: ft.Page):
             ft.Row([filtro_cat, filtro_epoca])
         ], visible=False, spacing=8)
 
-        page.clean()
-        carregar_catalogo()
         botoes_produto = [
             dropdown_produto,
             ft.IconButton(
-                icon=ft.Icons.ADD_CIRCLE, icon_color="#00704A", icon_size=32,
+                icon=ft.Icons.ADD_CIRCLE, icon_color=COR, icon_size=32,
                 on_click=lambda e: setattr(painel_novo_produto, "visible", True) or page.update()
             ),
         ]
@@ -572,9 +674,11 @@ def main(page: ft.Page):
                 )
             )
 
-        page.add(
+        page.clean()
+        carregar_catalogo()
+        page.add(com_fundo(
             ft.Row([
-                ft.Text(f"☕ {t('ola')}, {sessao['utilizador']}!", size=18, weight=ft.FontWeight.BOLD, color="#00704A", expand=True),
+                ft.Text(f"☕ {t('ola')}, {sessao['utilizador']}!", size=18, weight=ft.FontWeight.BOLD, color=COR, expand=True),
                 botao_idioma(),
                 ft.IconButton(icon=ft.Icons.REFRESH, on_click=lambda e: (carregar_catalogo(), atualizar_lista())),
                 ft.TextButton(t("sair"), icon=ft.Icons.LOGOUT, on_click=sair)
@@ -584,21 +688,28 @@ def main(page: ft.Page):
             painel_novo_produto,
             ft.Row([nota, ft.Container(comentario, expand=True)]),
             ft.Row([botao_publicar, botao_cancelar]),
-            ft.Divider(height=15, color="#00704A"),
+            ft.Divider(height=15, color=COR),
             ft.Row([
                 ft.OutlinedButton(
                     t("filtros"),
                     icon=ft.Icons.FILTER_LIST,
+                    style=estilo_contorno(),
                     on_click=lambda e: setattr(painel_filtros, "visible", not painel_filtros.visible) or page.update()
-                )
+                ),
+                ft.Container(expand=True),
+                ft.TextButton(
+                    t("apagar_conta"), icon=ft.Icons.DELETE_FOREVER, on_click=pedir_apagar_conta,
+                    style=ft.ButtonStyle(color=ft.Colors.RED_600)
+                ),
             ]),
             painel_filtros,
-            lista_visual
-        )
-        atualizar_lista()
+            lista_visual,
+            scroll=False,
+        ))
         atualizar_lista()
 
     mostrar_ecra_login()
+
 
 ft.run(
     main,
@@ -606,3 +717,4 @@ ft.run(
     port=int(os.environ.get("PORT", 8000)),
     assets_dir=os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
 )
+
