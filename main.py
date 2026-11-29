@@ -658,7 +658,7 @@ def main(page: ft.Page):
 
     botao_publicar = ft.Button("Publicar", bgcolor=COR, color=ft.Colors.WHITE, expand=True, height=42, on_click=guardar_review)
     botao_cancelar = ft.Button("Cancelar", bgcolor=ft.Colors.GREY_400, color=ft.Colors.BLACK, height=42, visible=False, on_click=cancelar_edicao)
-
+    painel_review = ft.Column(visible=False, spacing=6)
     
     def mostrar_ecra_principal():
         ecra_atual[0] = "principal"
@@ -717,14 +717,13 @@ def main(page: ft.Page):
                     tooltip="Admin", on_click=apagar_produto
                 )
             )
-        painel_review = ft.Column([
-            ft.Row(botoes_produto),   
+        painel_review.controls = [
+            ft.Row(botoes_produto),
             msg_admin,
             painel_novo_produto,
             ft.Row([nota, ft.Container(comentario, expand=True)]),
             ft.Row([botao_publicar, botao_cancelar]),
-        ], visible=False, spacing=6)
-
+        ]
         page.clean()
         carregar_catalogo()
         page.add(com_fundo(
