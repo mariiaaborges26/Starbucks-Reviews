@@ -593,12 +593,12 @@ def main(page: ft.Page):
                     ft.IconButton(icon=ft.Icons.DELETE, icon_color=ft.Colors.RED_600, on_click=lambda e, rid=r["id"]: apagar_review(rid))
                 ]
             lista_visual.controls.append(ft.Container(
-                bgcolor="#FBF6EF", border=ft.Border.all(1, COR), border_radius=12, padding=12,
+                bgcolor="#FBF6EF", border=ft.Border.all(1, COR), border_radius=12, padding=10,
                 content=ft.Column([
                     ft.Row([ft.Text(r["produto"], weight=ft.FontWeight.BOLD, size=15, color=COR, expand=True), ft.Text("⭐" * int(r["nota"])), acoes]),
                     ft.Text(f"{t(info_prod['categoria'])} ({t(info_prod['epoca'])}) • {t('por')} {autor}", size=12, color=ft.Colors.GREY_700),
                     ft.Text(texto_coment, size=14)
-                ], spacing=4)
+                ], spacing=2)
             ))
         page.update()
 
