@@ -514,7 +514,9 @@ def main(page: ft.Page):
             ft.Row([btn_guardar_menu, btn_fechar_menu])
         ], spacing=8)
     )
-
+    painel_review = ft.Container(
+        visible=False, bgcolor="#F3E9DD", padding=12, border_radius=12,
+    )
     nota = ft.Dropdown(border_radius=10, width=130, value="5", options=[
         ft.dropdown.Option("5", "⭐⭐⭐⭐⭐"), ft.dropdown.Option("4", "⭐⭐⭐⭐"),
         ft.dropdown.Option("3", "⭐⭐⭐"), ft.dropdown.Option("2", "⭐⭐"), ft.dropdown.Option("1", "⭐")
@@ -709,6 +711,14 @@ def main(page: ft.Page):
                 )
             )
 
+        painel_review.content = ft.Column([
+            ft.Row(botoes_produto),
+            msg_admin,
+            painel_novo_produto,
+            ft.Row([nota, ft.Container(comentario, expand=True)]),
+            ft.Row([botao_publicar, botao_cancelar]),
+        ], spacing=8)
+
         page.clean()
         carregar_catalogo()
         page.add(com_fundo(
@@ -717,13 +727,12 @@ def main(page: ft.Page):
                 ft.IconButton(icon=ft.Icons.REFRESH, on_click=lambda e: (carregar_catalogo(), atualizar_lista())),
                 menu_definicoes(),
             ]),
-            ft.Row(botoes_produto),
-            msg_admin,
-            painel_novo_produto,
-            ft.Row([nota, ft.Container(comentario, expand=True)]),
-            ft.Row([botao_publicar, botao_cancelar]),
-            ft.Divider(height=15, color=COR),
             ft.Row([
+                ft.FilledButton(
+                    "+ Review", icon=ft.Icons.ADD,
+                    style=estilo_cheio(),
+                    on_click=lambda e: setattr(painel_review, "visible", not painel_review.visible) or page.update()
+                ),
                 ft.OutlinedButton(
                     t("filtros"),
                     icon=ft.Icons.FILTER_LIST,
@@ -731,9 +740,11 @@ def main(page: ft.Page):
                     on_click=lambda e: setattr(painel_filtros, "visible", not painel_filtros.visible) or page.update()
                 ),
             ]),
+            painel_review,
             painel_filtros,
             lista_visual,
             scroll=False,
+            opacidade=1,
         ))
         atualizar_lista()
 
